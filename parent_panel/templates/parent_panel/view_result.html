@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto mt-6 pb-20">
+    
+    <a href="{% url 'parent_dashboard' %}?student_id={{ student.id }}" class="text-sm text-gray-500 hover:text-brand mb-6 inline-block transition">
+        &larr; Back to Family Dashboard
+    </a>
+
+    <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm mb-8">
+        <div class="flex justify-between items-start mb-6 border-b border-gray-100 pb-6">
+            <div>
+                <div class="flex items-center space-x-3 mb-2">
+                    <h1 class="text-2xl font-bold text-gray-900">{{ exam.title }}</h1>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">{{ exam.subject }}</span>
+                </div>
+                <p class="text-sm text-gray-500">Student: <span class="font-semibold text-gray-700">{{ student.full_name }}</span></p>
+                <p class="text-sm text-gray-500">Taken on: {{ result.date_taken|date:"F j, Y" }}</p>
+            </div>
+            <div class="text-right">
+                <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1">Final Score</p>
+                <p class="text-4xl font-bold {% if result.score >= exam.actual_total_marks|add:"-10" %}text-green-600{% else %}text-brand{% endif %}">
+                    {{ result.score }}<span class="text-xl text-gray-400 font-normal">/ {{ exam.actual_total_marks }}</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="text-lg font-semibold text-gray-900 mb-4 ml-2">Detailed Answer Sheet</h3>
+    <div class="space-y-6">
+        {% for answer in answers %}
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden">
+            
+            <div class="absolute left-0 top-0 bottom-0 w-1 
+                {% if answer.marks_awarded == answer.question.max_marks %}bg-green-500
+                {% elif answer.marks_awarded == 0 %}bg-red-400
+                {% else %}bg-amber-400{% endif %}">
+            </div>
+
+            <div class="flex justify-between items-start mb-4">
+                <h4 class="font-medium text-gray-900 text-lg leading-relaxed">{{ forloop.counter }}. {{ answer.question.text }}</h4>
+                <div class="bg-gray-50 border border-gray-200 px-3 py-1 rounded-lg text-center ml-4 shrink-0">
+                    <span class="block text-lg font-bold text-gray-900">{{ answer.marks_awarded }}</span>
+                    <span class="block text-xs text-gray-500 uppercase">/ {{ answer.question.max_marks }} Pts</span>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-500 block mb-1">Child's Answer:</span>
+                <p class="text-gray-800 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                    {% if answer.student_answer %}
+                        {{ answer.student_answer }}
+                    {% else %}
+                        <span class="text-gray-400 italic">Left blank</span>
+                    {% endif %}
+                </p>
+            </div>
+
+            {% if answer.marks_awarded < answer.question.max_marks %}
+            <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-green-600 block mb-1">Correct Answer:</span>
+                <p class="text-green-800 bg-green-50 p-3 rounded-lg border border-green-100 font-medium">
+                    {{ answer.question.correct_answer }}
+                </p>
+            </div>
+            {% endif %}
+
+            {% if answer.teacher_feedback %}
+            <div class="mt-4 bg-indigo-50/50 p-4 rounded-xl border border-indigo-100">
+                <div class="flex items-center space-x-2 mb-1">
+                    <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
+                    <span class="font-bold text-brand text-xs uppercase tracking-wider">Teacher Feedback</span>
+                </div>
+                <p class="text-gray-700 italic">"{{ answer.teacher_feedback }}"</p>
+            </div>
+            {% endif %}
+
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

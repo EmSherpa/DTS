@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+    
+    <div class="flex justify-between items-center border-b border-gray-100 pb-4 mb-6">
+        <h1 class="text-xl font-semibold text-gray-900">{{ exam.title }}</h1>
+        <div class="text-sm font-medium text-brand bg-indigo-50 px-3 py-1 rounded-full">
+            Time Remaining: <span id="timer">{{ exam.duration_minutes }}:00</span>
+        </div>
+    </div>
+
+    <form id="examForm" method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="is_flagged_for_cheating" id="cheatingFlag" value="False">
+        
+        <div class="space-y-8 mb-10">
+            {% for q in questions %}
+            <div class="p-6 bg-slate-50 border border-gray-200 rounded-xl">
+                <div class="flex justify-between items-start mb-4">
+                    <p class="font-medium text-gray-900 text-lg">{{ forloop.counter }}. {{ q.text }}</p>
+                    <span class="text-xs font-medium text-gray-500 bg-white px-2 py-1 rounded border border-gray-200">{{ q.max_marks }} Marks</span>
+                </div>
+                
+                {% if q.type == 'MCQ' %}
+                    <div class="space-y-3">
+                        {% for key, value in q.options.items %}
+                        <label class="flex items-center space-x-3 p-3 bg-white border border-gray-200 rounded-lg hover:border-brand cursor-pointer transition">
+                            <input type="radio" name="question_{{ q.id }}" value="{{ key }}" required class="text-brand focus:ring-brand w-4 h-4">
+                            <span class="text-sm text-gray-700 font-medium">{{ key }}. {{ value }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                
+                {% elif q.type == 'TF' %}
+                    <div class="flex space-x-4">
+                        <label class="flex items-center space-x-2 p-3 bg-white border border-gray-200 rounded-lg cursor-pointer hover:border-brand transition w-32">
+                            <input type="radio" name="question_{{ q.id }}" value="True" required class="text-brand w-4 h-4">
+                            <span class="text-sm font-medium">True</span>
+                        </label>
+                        <label class="flex items-center space-x-2 p-3 bg-white border border-gray-200 rounded-lg cursor-pointer hover:border-brand transition w-32">
+                            <input type="radio" name="question_{{ q.id }}" value="False" required class="text-brand w-4 h-4">
+                            <span class="text-sm font-medium">False</span>
+                        </label>
+                    </div>
+
+                {% elif q.type == 'SA' or q.type == 'FIB' %}
+                    <input type="text" name="question_{{ q.id }}" required placeholder="Type your answer here..."
+                           class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand outline-none transition">
+                
+                {% elif q.type == 'LA' %}
+                    <textarea name="question_{{ q.id }}" rows="5" required placeholder="Type your detailed answer here..."
+                              class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand outline-none transition"></textarea>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="w-full bg-gray-900 text-white px-6 py-3 rounded-xl hover:bg-gray-800 transition duration-150 font-medium">
+            Submit Exam
+        </button>
+    </form>
+</div>
+
+<script>
+    // --- 1. THE COUNTDOWN TIMER ---
+    // Convert duration to total seconds
+    let timeLeft = {{ exam.duration_minutes }} * 60;
+    const timerElement = document.getElementById("timer");
+    let isSubmitting = false; // Safety flag
+
+    const countdown = setInterval(function() {
+        if (timeLeft <= 0) {
+            clearInterval(countdown);
+            isSubmitting = true; // Turn on safety flag so cheat-script doesn't double-fire
+            alert("Time is up! Your exam is being automatically submitted.");
+            document.getElementById("examForm").submit();
+        } else {
+            // Math to calculate minutes and seconds
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            // Add a leading zero if seconds are less than 10
+            timerElement.textContent = minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+            timeLeft -= 1;
+        }
+    }, 1000);
+
+    // --- 2. THE ANTI-CHEATING PAYLOAD ---
+    document.getElementById("examForm").addEventListener("submit", function() {
+        isSubmitting = true; 
+    });
+
+    document.addEventListener("visibilitychange", function() {
+        if (document.hidden && !isSubmitting) {
+            isSubmitting = true; 
+            alert("SECURITY VIOLATION: You have left the exam window. Your exam will now be submitted and flagged for review.");
+            document.getElementById("cheatingFlag").value = "True";
+            document.getElementById("examForm").submit();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto mt-10">
+    
+    <div class="flex justify-between items-center mb-10">
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-900">Welcome, {{ student.full_name }}</h1>
+            <p class="text-sm text-gray-500">Grade {{ student.grade }} • Roll No: {{ student.roll_number }}</p>
+        </div>
+        
+        <a href="{% url 'student_logout' %}" class="text-sm font-medium text-gray-500 hover:text-red-600 transition">Sign Out</a>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-lg border border-gray-100 p-10 mb-12 text-center max-w-2xl mx-auto relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-brand to-indigo-400"></div>
+        
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">Join an Exam</h2>
+        <p class="text-gray-500 mb-8">Enter the 6-character code provided by your teacher.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mb-6 text-sm text-amber-700 bg-amber-50 p-3 rounded-xl border border-amber-200 font-medium max-w-md mx-auto">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" class="max-w-md mx-auto flex flex-col items-center">
+            {% csrf_token %}
+            <input type="text" name="access_code" required placeholder="e.g. X7B9Q2" autocomplete="off"
+                   class="w-full text-center text-4xl font-mono font-bold uppercase tracking-widest px-6 py-4 bg-gray-50 border-2 border-gray-200 rounded-2xl focus:bg-white focus:border-brand focus:ring-4 focus:ring-indigo-50 outline-none transition duration-200 mb-4 placeholder-gray-300">
+            
+            <button type="submit" class="w-full bg-slate-900 text-white text-lg font-semibold py-4 rounded-2xl hover:bg-slate-800 transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5 duration-150">
+                Enter Room &rarr;
+            </button>
+        </form>
+    </div>
+
+    <h3 class="text-lg font-semibold text-gray-900 mb-4 pl-2">Your Past Exams</h3>
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        {% if results %}
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-gray-100 text-xs text-gray-400 uppercase tracking-wider bg-gray-50/50">
+                        <th class="px-6 py-4 font-medium">Exam Name</th>
+                        <th class="px-6 py-4 font-medium">Date</th>
+                        <th class="px-6 py-4 font-medium">Status</th>
+                        <th class="px-6 py-4 text-right font-medium">Score</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm">
+                    {% for result in results %}
+                    <tr class="border-b border-gray-50 hover:bg-slate-50 transition duration-150">
+                        <td class="px-6 py-4 font-medium text-gray-900">
+                            {{ result.exam.title }}
+                            <span class="block mt-0.5 text-xs text-gray-500">{{ result.exam.subject }}</span>
+                        </td>
+                        <td class="px-6 py-4 text-gray-600">{{ result.date_taken|date:"M j, Y" }}</td>
+                        
+                        <td class="px-6 py-4">
+                            {% if result.status == 'Graded' %}
+                                <span class="bg-green-100 text-green-700 px-2.5 py-1 rounded-md text-xs font-semibold">Graded</span>
+                            {% else %}
+                                <span class="bg-amber-100 text-amber-700 px-2.5 py-1 rounded-md text-xs font-semibold">Under Review</span>
+                            {% endif %}
+                        </td>
+                        
+                        <td class="px-6 py-4 text-right">
+                            {% if result.status == 'Graded' %}
+                                <a href="{% url 'view_result' result.exam.id %}" class="font-bold text-brand hover:text-indigo-800 transition">
+                                    {{ result.score }} <span class="text-xs text-gray-400 font-normal">/ {{ result.exam.actual_total_marks }}</span>
+                                </a>
+                            {% else %}
+                                <span class="text-gray-400 font-medium">--</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="text-center py-12">
+                <p class="text-gray-500">You haven't taken any exams yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto mt-6">
+    <a href="{% url 'analytics_hub' %}" class="text-sm text-gray-500 hover:text-brand mb-6 inline-block transition">&larr; Back to Analytics Hub</a>
+
+    <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm mb-8 flex justify-between items-center">
+        <div>
+            <div class="flex items-center space-x-3 mb-2">
+                <h1 class="text-2xl font-bold text-gray-900">{{ exam.title }}</h1>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">{{ exam.subject }}</span>
+            </div>
+            <p class="text-sm text-gray-500">Grade {{ exam.grade }} • Access Code: <span class="font-mono font-semibold">{{ exam.access_code }}</span></p>
+        </div>
+        <div class="text-right">
+            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1">Class Average Score</p>
+            <p class="text-3xl font-bold text-gray-900">{{ avg_score }} <span class="text-lg text-gray-400 font-normal">/ {{ exam.actual_total_marks }}</span></p>
+            <p class="text-xs text-gray-500 mt-1">Based on {{ total_graded }} graded papers</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-12">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="border-b border-gray-100 text-xs text-gray-500 uppercase tracking-wider bg-gray-50/50">
+                    <th class="px-6 py-4 font-semibold">Student Name</th>
+                    <th class="px-6 py-4 font-semibold">Roll No.</th>
+                    <th class="px-6 py-4 font-semibold">Status</th>
+                    <th class="px-6 py-4 font-semibold">Score</th>
+                    <th class="px-6 py-4 text-right font-semibold">Action</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm">
+                {% for result in results %}
+                <tr class="border-b border-gray-50 hover:bg-slate-50 transition duration-150">
+                    <td class="px-6 py-4 font-medium text-gray-900">
+                        {{ result.student.full_name }}
+                        {% if result.is_flagged_for_cheating %}
+                            <span class="ml-2 bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold" title="Cheating Flagged">⚠️</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-gray-600">{{ result.student.roll_number }}</td>
+                    
+                    <td class="px-6 py-4">
+                        {% if result.status == 'Graded' %}
+                            <span class="bg-green-100 text-green-700 px-2.5 py-1 rounded-md text-xs font-semibold">Graded</span>
+                        {% else %}
+                            <span class="bg-amber-100 text-amber-700 px-2.5 py-1 rounded-md text-xs font-semibold">Pending</span>
+                        {% endif %}
+                    </td>
+                    
+                    <td class="px-6 py-4">
+                        {% if result.status == 'Graded' %}
+                            <span class="font-bold text-gray-900">{{ result.score }}</span>
+                            <span class="text-xs text-gray-400">/ {{ exam.actual_total_marks }}</span>
+                        {% else %}
+                            <span class="text-gray-400">--</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="px-6 py-4 text-right">
+                        <a href="{% url 'grade_submission' result.id %}" class="text-brand hover:text-indigo-800 font-semibold transition duration-150">
+                            {% if result.status == 'Graded' %}Review Paper{% else %}Grade Now{% endif %} &rarr;
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-6 py-12 text-center text-gray-500 text-base">
+                        No students have completed this exam yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

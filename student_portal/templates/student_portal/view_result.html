@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto mt-6">
+    <a href="{% url 'student_dashboard' %}" class="text-sm text-gray-500 hover:text-brand mb-6 inline-block transition">&larr; Back to Dashboard</a>
+
+    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm mb-8 flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-900">{{ exam.title }}</h1>
+            <p class="text-sm text-gray-500">Completed on {{ result.date_taken|date:"F j, Y" }}</p>
+        </div>
+        <div class="text-right">
+            <span class="text-3xl font-bold text-brand">{{ result.score }}</span>
+            <span class="text-sm font-medium text-gray-500">/ {{ exam.actual_total_marks }}</span>
+        </div>
+    </div>
+
+    <h3 class="text-lg font-semibold text-gray-900 mb-4">Exam Review</h3>
+    <div class="space-y-6 mb-10">
+        {% for answer in answers %}
+        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            
+            <div class="flex justify-between items-start mb-4">
+                <p class="font-medium text-gray-900 text-lg w-3/4">{{ forloop.counter }}. {{ answer.question.text }}</p>
+                <div class="text-right">
+                    <span class="text-sm font-bold 
+                        {% if answer.awarded_marks == answer.question.max_marks %} text-green-600 
+                        {% elif answer.awarded_marks == 0 %} text-red-600 
+                        {% else %} text-amber-600 {% endif %}">
+                        {{ answer.awarded_marks }} / {{ answer.question.max_marks }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 mb-3">
+                <p class="text-xs text-gray-400 font-semibold uppercase mb-1">Your Answer</p>
+                <p class="text-gray-800 font-medium whitespace-pre-line">{{ answer.text|default:"[Left Blank]" }}</p>
+            </div>
+
+            {% if answer.question.correct_answer %}
+            <div class="mb-3 px-1">
+                <p class="text-xs text-gray-400 font-semibold uppercase mb-1">Correct Answer</p>
+                <p class="text-green-700 font-medium">{{ answer.question.correct_answer }}</p>
+            </div>
+            {% endif %}
+
+            {% if answer.teacher_feedback %}
+            <div class="mt-4 bg-indigo-50/50 p-4 rounded-lg border border-indigo-100">
+                <p class="text-xs font-semibold text-brand uppercase tracking-wide mb-1">Teacher Feedback</p>
+                <p class="text-gray-700 italic">"{{ answer.teacher_feedback }}"</p>
+            </div>
+            {% endif %}
+
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

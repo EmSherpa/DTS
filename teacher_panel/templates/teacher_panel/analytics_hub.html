@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto mt-6">
+    <a href="{% url 'teacher_dashboard' %}" class="text-sm text-gray-500 hover:text-brand mb-6 inline-block transition">&larr; Back to Dashboard</a>
+
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 tracking-tight">Analytics Hub</h1>
+        <p class="text-gray-500 mt-1">Macro-level insights across all your classes and subjects.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for data in analytics_data %}
+        <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:border-brand hover:shadow-md transition duration-200 flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-start mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">{{ data.exam.subject }}</span>
+                    <span class="text-xs font-semibold text-gray-400">Grade {{ data.exam.grade }}</span>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-1">{{ data.exam.title }}</h3>
+                <p class="text-sm text-gray-500 mb-6">Total Max Marks: {{ data.exam.actual_total_marks }}</p>
+            </div>
+
+            <div class="border-t border-gray-100 pt-5">
+                <div class="flex justify-between items-end mb-5">
+                    <div>
+                        <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1">Class Average</p>
+                        <p class="text-3xl font-bold text-gray-900">{{ data.avg_percentage }}<span class="text-lg text-gray-400">%</span></p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1">Graded</p>
+                        <p class="text-lg font-medium text-gray-700">{{ data.graded_count }} Students</p>
+                    </div>
+                </div>
+
+                <a href="{% url 'exam_roster' data.exam.id %}" class="block w-full text-center bg-gray-50 hover:bg-gray-100 text-gray-800 font-semibold py-2.5 rounded-xl transition border border-gray-200">
+                    View Roster &rarr;
+                </a>
+                
+                {% if data.pending_count > 0 %}
+                <p class="text-xs text-center text-amber-600 font-medium mt-3">
+                    ⚠️ {{ data.pending_count }} submissions pending review
+                </p>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full bg-white p-12 text-center rounded-2xl border border-gray-100 shadow-sm">
+            <p class="text-gray-500 text-lg">No exams found. Create an exam to start gathering data.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

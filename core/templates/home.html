@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="relative pt-24 pb-16 sm:pt-32 sm:pb-24 overflow-hidden">
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-50 via-white to-white"></div>
+    
+    <div class="max-w-5xl mx-auto px-6 text-center">
+        <h1 class="text-5xl sm:text-6xl font-bold tracking-tight text-slate-900 mb-6">
+            The modern standard for <br class="hidden sm:block" />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand to-indigo-500">digital assessments.</span>
+        </h1>
+        <p class="mt-6 text-lg leading-8 text-slate-500 max-w-2xl mx-auto font-medium">
+            A unified platform connecting educators, students, and parents. Craft AI-powered exams, enforce secure testing environments, and track academic growth with real-time visual analytics.
+        </p>
+    </div>
+</div>
+
+<div class="max-w-6xl mx-auto px-6 pb-32">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <a href="{% url 'student_login' %}" class="group block relative bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div class="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center mb-6 group-hover:bg-brand group-hover:border-brand transition-colors duration-300">
+                <svg class="w-7 h-7 text-slate-600 group-hover:text-white transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14v6m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold text-slate-900 mb-2 tracking-tight">Student Portal</h3>
+            <p class="text-sm text-slate-500 leading-relaxed mb-6">Enter access codes, take secure live exams, and review your graded papers and teacher feedback.</p>
+            <div class="flex items-center text-sm font-semibold text-brand group-hover:text-indigo-800 transition-colors">
+                Enter Classroom <span class="ml-1 transition-transform group-hover:translate-x-1">&rarr;</span>
+            </div>
+        </a>
+
+        <a href="{% url 'teacher_login' %}" class="group block relative bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div class="absolute inset-0 border-2 border-transparent group-hover:border-indigo-50 rounded-[2rem] pointer-events-none transition-colors"></div>
+            
+            <div class="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center mb-6 group-hover:bg-indigo-600 transition-colors duration-300">
+                <svg class="w-7 h-7 text-brand group-hover:text-white transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold text-slate-900 mb-2 tracking-tight">Command Center</h3>
+            <p class="text-sm text-slate-500 leading-relaxed mb-6">Authored for educators. Create exams, utilize AI Smart Imports, manage rosters, and drill down into analytics.</p>
+            <div class="flex items-center text-sm font-semibold text-brand group-hover:text-indigo-800 transition-colors">
+                Sign In as Educator <span class="ml-1 transition-transform group-hover:translate-x-1">&rarr;</span>
+            </div>
+        </a>
+
+        <a href="{% url 'parent_login' %}" class="group block relative bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div class="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center mb-6 group-hover:bg-amber-500 group-hover:border-amber-500 transition-colors duration-300">
+                <svg class="w-7 h-7 text-slate-600 group-hover:text-white transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold text-slate-900 mb-2 tracking-tight">Parent Analytics</h3>
+            <p class="text-sm text-slate-500 leading-relaxed mb-6">Access a high-level visual dashboard of your child's academic growth, test history, and specific teacher feedback.</p>
+            <div class="flex items-center text-sm font-semibold text-amber-600 group-hover:text-amber-800 transition-colors">
+                View Dashboard <span class="ml-1 transition-transform group-hover:translate-x-1">&rarr;</span>
+            </div>
+        </a>
+
+    </div>
+</div>
+
+<div class="border-t border-slate-100 bg-slate-50 py-16">
+    <div class="max-w-6xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+        <div>
+            <p class="text-3xl font-bold text-slate-900 tracking-tight">AI</p>
+            <p class="text-xs uppercase tracking-widest text-slate-500 font-semibold mt-1">Smart Imports</p>
+        </div>
+        <div>
+            <p class="text-3xl font-bold text-slate-900 tracking-tight">100%</p>
+            <p class="text-xs uppercase tracking-widest text-slate-500 font-semibold mt-1">Secure Testing</p>
+        </div>
+        <div>
+            <p class="text-3xl font-bold text-slate-900 tracking-tight">Real-time</p>
+            <p class="text-xs uppercase tracking-widest text-slate-500 font-semibold mt-1">Auto-Grading</p>
+        </div>
+        <div>
+            <p class="text-3xl font-bold text-slate-900 tracking-tight">HTMX</p>
+            <p class="text-xs uppercase tracking-widest text-slate-500 font-semibold mt-1">Lightning Fast</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

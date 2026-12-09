@@ -1,0 +1,16 @@
+<button 
+    hx-post="{% url 'toggle_publish' exam.id %}" 
+    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+    hx-target="#toggle-container-{{ exam.id }}"
+    class="transition duration-150 focus:outline-none"
+>
+    {% if exam.is_published %}
+        <span class="bg-green-100 text-green-700 hover:bg-green-200 px-2.5 py-1.5 rounded-md text-xs font-medium cursor-pointer">
+            Published (Click to hide)
+        </span>
+    {% else %}
+        <span class="bg-gray-100 text-gray-600 hover:bg-gray-200 px-2.5 py-1.5 rounded-md text-xs font-medium cursor-pointer">
+            Draft (Click to publish)
+        </span>
+    {% endif %}
+</button>

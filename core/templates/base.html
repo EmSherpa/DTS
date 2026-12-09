@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Testing Portal{% endblock %}</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    // colors: { brand: '#4f46e5' } // Deep Indigo
+                    colors: { brand: '#43b6ad' } // Imperial Teal
+                    
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 font-sans text-gray-800 antialiased min-h-screen">
+    
+    <main class="max-w-5xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+        {% block content %}
+        {% endblock content %}
+    </main>
+
+</body>
+</html>

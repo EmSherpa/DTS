@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto mt-10">
+    <a href="{% url 'question_editor' exam.id %}" class="text-sm text-gray-500 hover:text-brand mb-6 inline-block transition">&larr; Cancel and return to Editor</a>
+
+    <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between mb-8 border-b border-gray-100 pb-4">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Exam Settings</h1>
+                <p class="text-sm text-gray-500 mt-1">Update metadata, duration, or subject categorization.</p>
+            </div>
+            <div class="text-right">
+                <span class="text-xs text-gray-400 uppercase tracking-widest block mb-1">Access Code</span>
+                <span class="bg-gray-50 border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg font-mono font-bold">{{ exam.access_code }}</span>
+            </div>
+        </div>
+
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Subject</label>
+                    <input type="text" name="subject" value="{{ exam.subject }}" required 
+                           class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand focus:bg-white outline-none transition duration-150">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Grade Level</label>
+                    <input type="text" name="grade" value="{{ exam.grade }}" required 
+                           class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand focus:bg-white outline-none transition duration-150">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Exam Title</label>
+                <input type="text" name="title" value="{{ exam.title }}" required 
+                       class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand focus:bg-white outline-none transition duration-150">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Duration (Minutes)</label>
+                <input type="number" name="duration_minutes" value="{{ exam.duration_minutes }}" required min="1"
+                       class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand focus:bg-white outline-none transition duration-150">
+            </div>
+
+            <div class="pt-4 mt-8 border-t border-gray-100 flex justify-end space-x-4">
+                <button type="submit" class="bg-slate-900 text-white font-semibold px-8 py-3 rounded-xl hover:bg-slate-800 transition duration-150 shadow-sm">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

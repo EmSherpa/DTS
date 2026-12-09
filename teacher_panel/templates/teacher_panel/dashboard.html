@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8 border-b border-gray-100 pb-4">
+        <h1 class="text-3xl font-bold text-gray-900 tracking-tight">Command Center</h1>
+        <div class="flex items-center space-x-6">
+            <a href="{% url 'analytics_hub' %}" class="flex items-center text-sm font-semibold text-brand hover:text-indigo-800 transition">
+                <svg class="w-5 h-5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                Analytics Hub
+            </a>
+            
+            <a href="{% url 'teacher_logout' %}" class="text-sm font-medium text-gray-500 hover:text-red-600 transition">
+                Sign Out ({{ request.user.username }})
+            </a>
+        </div>
+    </div>
+<div class="mb-8 flex justify-between items-center">
+    <div>
+        <h1 class="text-2xl font-semibold text-gray-900">Hello, {{ request.user.username|capfirst }}</h1>
+        <p class="text-sm text-gray-500 mt-1">Manage your exams and review student submissions.</p>
+    </div>
+    <a href="{% url 'create_exam' %}" 
+       class="bg-brand text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-[#f6cb3c] transition duration-150 shadow-sm">
+        + Create New Exam
+    </a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-center">
+        <span class="text-gray-500 text-sm font-medium mb-1">Total Exams</span>
+        <span class="text-3xl font-semibold text-gray-900">{{ exams.count }}</span>
+    </div>
+    
+    <div class="bg-white p-6 rounded-2xl border border-amber-100 shadow-sm bg-amber-50/30">
+        <span class="text-amber-700 text-sm font-medium mb-1">Needs Manual Grading</span>
+        <span class="text-3xl font-semibold text-amber-900">{{ pending_results.count }}</span>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-red-100 shadow-sm bg-red-50/30">
+        <span class="text-red-700 text-sm font-medium mb-1">Cheating Flags</span>
+        <span class="text-3xl font-semibold text-red-900">{{ flagged_results.count }}</span>
+    </div>
+</div>
+
+
+<div class="flex flex-col md:flex-row justify-between items-end mb-4 gap-4">
+    
+    <div class="flex space-x-2 bg-gray-100/50 p-1 rounded-lg border border-gray-200">
+        <button hx-get="{% url 'teacher_dashboard' %}?tab=all" hx-target="#exam-table-body" 
+                class="px-4 py-1.5 text-sm font-medium rounded-md text-gray-700 hover:bg-white hover:shadow-sm transition">All Exams</button>
+        <button hx-get="{% url 'teacher_dashboard' %}?tab=published" hx-target="#exam-table-body" 
+                class="px-4 py-1.5 text-sm font-medium rounded-md text-gray-700 hover:bg-white hover:shadow-sm transition">Published</button>
+        <button hx-get="{% url 'teacher_dashboard' %}?tab=drafts" hx-target="#exam-table-body" 
+                class="px-4 py-1.5 text-sm font-medium rounded-md text-gray-700 hover:bg-white hover:shadow-sm transition">Drafts</button>
+    </div>
+
+    <div class="w-full md:w-72">
+        <input type="search" name="q" placeholder="Search exams..." 
+               hx-get="{% url 'teacher_dashboard' %}" 
+               hx-trigger="keyup changed delay:300ms" 
+               hx-target="#exam-table-body"
+               class="w-full px-4 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand focus:border-brand outline-none transition shadow-sm">
+    </div>
+</div>
+
+<div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-10">
+    <table class="w-full text-left border-collapse">
+        <thead>
+            <tr class="border-b border-gray-100 text-xs text-gray-400 uppercase tracking-wider bg-gray-50/50">
+                <th class="px-6 py-4 font-medium">Exam Title</th>
+                <th class="px-6 py-4 font-medium">Grade</th>
+                <th class="px-6 py-4 font-medium">Status</th>
+                <th class="px-6 py-4 text-right font-medium">Action</th>
+            </tr>
+        </thead>
+        <tbody id="exam-table-body" class="text-sm">
+            {% include 'teacher_panel/partials/exam_table.html' %}
+        </tbody>
+    </table>
+</div>
+<h3 class="text-lg font-semibold text-gray-900 mb-4 mt-12">Needs Grading</h3>
+<div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-10">
+    <table class="w-full text-left border-collapse">
+        <thead>
+            <tr class="border-b border-gray-100 text-xs text-gray-400 uppercase tracking-wider bg-amber-50/30">
+                <th class="px-6 py-4 font-medium">Student</th>
+                <th class="px-6 py-4 font-medium">Exam</th>
+                <th class="px-6 py-4 font-medium">Status</th>
+                <th class="px-6 py-4 text-right font-medium">Action</th>
+            </tr>
+        </thead>
+        <tbody class="text-sm">
+            {% for result in pending_results %}
+            <tr class="border-b border-gray-50 hover:bg-slate-50 transition duration-150">
+                <td class="px-6 py-4 font-medium text-gray-900">
+                    {{ result.student.full_name }}
+                    {% if result.is_flagged_for_cheating %}
+                        <span class="ml-2 bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold" title="Cheating Flagged">⚠️</span>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4 text-gray-600">{{ result.exam.title }}</td>
+                <td class="px-6 py-4">
+                    <span class="bg-amber-100 text-amber-700 px-2.5 py-1 rounded-md text-xs font-medium">Pending Review</span>
+                </td>
+                <td class="px-6 py-4 text-right">
+                    <a href="{% url 'grade_submission' result.id %}" class="text-brand hover:text-indigo-800 font-medium transition duration-150">Grade Now &rarr;</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                    No pending submissions to grade. You're all caught up!
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
